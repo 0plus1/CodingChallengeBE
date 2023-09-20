@@ -44,6 +44,13 @@ class GenerateRoster extends Command
         $startDate = $this->argument('start-date');
         $endDate = $this->argument('end-date');
 
+        $fileJson = \File::json($filename);
+
+        // Arrange
+        Storage::fake('local');
+        $filename = 'nurses.json';
+        Storage::put($filename, json_encode($fileJson));
+
         if (!$this->validateArguments($filename, $startDate, $endDate)) {
             return;
         }
