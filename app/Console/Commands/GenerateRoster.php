@@ -17,6 +17,7 @@ class GenerateRoster extends Command
     ) {
         parent::__construct();
     }
+
     /**
      * The name and signature of the console command.
      *
@@ -45,7 +46,7 @@ class GenerateRoster extends Command
         $endDate = $this->argument('end-date');
 
         if (!$this->validateArguments($filename, $startDate, $endDate)) {
-            return;
+            return 1;
         }
 
         $this->info("Generating roster for {$this->argument('filename')} from {$startDate} to {$endDate}");
@@ -67,15 +68,16 @@ class GenerateRoster extends Command
             'filename' => $filename,
             'start-date' => $startDate,
             'end-date' => $endDate,
+            'today' => today()
         ], [
             'filename' => 'required',
-            'start-date' => 'required|date_format:Y-m-d',
+            'start-date' => 'required|date_format:Y-m-d|after:today',
             'end-date' => 'required|date_format:Y-m-d|after_or_equal:start-date',
         ]);
 
         if ($validator->fails()) {
             $this->info('Cannot start command, see errors below:');
-        
+
             foreach ($validator->errors()->all() as $error) {
                 $this->error($error);
             }
