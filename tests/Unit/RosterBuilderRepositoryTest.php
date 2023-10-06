@@ -1,4 +1,5 @@
 <?php
+
 namespace Tests\Unit;
 
 use App\Models\Nurse;
@@ -75,11 +76,49 @@ class RosterBuilderRepositoryTest extends TestCase
     public function testBuildRoster()
     {
         // Arrange
-        $nurses = collect();
-        $startDate = Carbon::parse('2022-01-01');
-        $endDate = Carbon::parse('2022-01-31');
+        $nurses = collect([
+            'Alice', 'Bob', 'Charlie', 'David', 'Eve', 'Frank', 'Grace', 'Hannah', 'Isaac', 'Jack', 'Kylie', 'Liam',
+            'Megan', 'Nate', 'Olivia'
+        ])
+            ->map(fn($name) => new Nurse(['name' => $name]));
+        $startDate = Carbon::parse('2023-10-01');
+        $endDate = Carbon::parse('2023-10-03');
 
         // Act
-        $result = RosterBuilderRepository::buildRoster($nurses, $startDate, $endDate);
+        $roster = RosterBuilderRepository::buildRoster($nurses, $startDate, $endDate);
+
+        // Assert
+        $this->assertCount(9, $roster);
+
+        foreach ($roster as $shift) {
+            $this->assertCount(5, $shift->nurses);
+        }
+
+        // Ensure no nurse works more than once a day
+        $allNurseNames = $roster->flatMap(fn($shift) => $shift->nurses->pluck('name'))->unique();
+        $this->assertCount(15, $allNurseNames);
+    }
+
+    public function testNurseRotation()
+    {
+        // Arrange
+        $nurses = collect(['Alice', 'Bob', 'Charlie', 'David', 'Eve', 'Frank', 'Grace', 'Hannah', 'Isaac', 'Jack'])
+            ->map(fn($name) => new Nurse(['name' => $name]));
+
+        $startDate = Carbon::parse('2023-10-01');
+        $endDate = Carbon::parse('2023-10-02');
+
+        // Act
+        $roster = RosterBuilderRepository::buildRoster($nurses, $startDate, $endDate);
+
+        // Assert
+        // Get nurses for first day
+        $firstDayNurses = $roster->slice(0, 3)->flatMap(fn($shift) => $shift->nurses->pluck('name'));
+
+        // Get nurses for second day
+        $secondDayNurses = $roster->slice(3, 3)->flatMap(fn($shift) => $shift->nurses->pluck('name'));
+
+        // Ensure there's some rotation
+        $this->assertNotEquals($firstDayNurses->sort()->values(), $secondDayNurses->sort()->values());
     }
 }
