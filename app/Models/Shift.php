@@ -2,16 +2,29 @@
 
 namespace App\Models;
 
+use App\Enums\ShiftTypeEnum;
 use Jenssegers\Model\Model;
 
-class Shift extends Model {
-    CONST SHIFT_TYPE_MORNING = 'morning';
-    CONST SHIFT_TYPE_EVENING = 'evening';
-    CONST SHIFT_TYPE_NIGHT = 'night';
-
-    protected $fillable = ['date', 'type', 'nurses'];
+class Shift extends Model 
+{
+    /**
+     * Fillable
+     *
+     * @var array
+     */
+    protected $fillable = [
+        'date',
+        'type',
+        'nurses'
+    ];
     
+    /**
+     * casts
+     *
+     * @var array
+     */
     protected $casts = [
         'date' => 'date',
+        'type' => ShiftTypeEnum::class
     ];
 }
