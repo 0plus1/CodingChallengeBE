@@ -38,3 +38,35 @@ Doing so with no params should print out usage information.
 ## Tests
 
 You can run tests with `php artisan test`. Tests for the scaffold code have been provided.
+
+## Implementation Notes
+- Few code updates were made to the scaffold code. The main changes were to the RosterBuilderRepository class.
+- The RosterBuilderRepository class was updated to use the RosterBuilder class to build the roster.
+- Leveraged Laravel's collections for efficient data manipulation.
+- Made use of PHP type hinting for better clarity and error handling.
+
+### Rostering Algorithm:
+Initialization:
+
+1. Start with a pool of all nurses.
+2. For each day and each shift type:
+   - Pick the first set of available nurses.
+   - Move these nurses to the end of the pool for rotation.
+   - Assign them to the shift. 
+    
+**Rotation** Mechanism: by sending assigned nurses to the back of the list, ensure fair distribution and prevent them from working consecutive shifts.
+
+### Areas of Improvement:
+While the system meets the primary requirements, there are some areas where the solution could be further enhanced:
+
+- Handling Extremely Large Sets of Nurses: Currently, the system works efficiently with a reasonable number of nurses. However, performance optimizations might be needed for an extremely large dataset.
+- Validation: The system currently assumes that the input data is valid. However, it would be good to add some validation to ensure that the input data is valid.
+
+### How to run the code
+```bash
+php artisan app:generate-roster sample_data/nurses.json "2023-10-07" "2023-10-10"
+```
+
+#### Screenshot of the output:
+
+![img.png](img.png)
