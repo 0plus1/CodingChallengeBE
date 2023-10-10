@@ -1,6 +1,7 @@
 <?php
 namespace Tests\Unit;
 
+use App\Enums\ShiftTypeEnum;
 use App\Models\Nurse;
 use App\Models\Shift;
 use App\Repositories\RosterFormatterRepository;
@@ -23,12 +24,22 @@ class RosterFormatterRepositoryTest extends TestCase
         // Arrange
         $shift = new Shift([
             'date' => Carbon::parse('2022-01-01'),
-            'type' => 'day',
-            'nurses' => new Collection([
-                new Nurse(['name' => 'Iskra']),
-                new Nurse(['name' => 'Andronicus']),
-            ]),
+            'type' => ShiftTypeEnum::Morning->value,
         ]);
+
+        $shift->nurses = collect([
+            1 => new Nurse([
+                'shift_id' => '1',
+                'nurse_id' => '1',
+                'name'     => 'Iskra'
+            ]),
+            2 => new Nurse([
+                'shift_id' => '1',
+                'nurse_id' => '2',
+                'name'     => 'Andronicus'
+            ])
+        ]);
+
         $roster = new Collection([$shift]);
 
         // Act
@@ -36,6 +47,6 @@ class RosterFormatterRepositoryTest extends TestCase
 
         // Assert
         $this->assertCount(1, $result);
-        $this->assertEquals('2022-01-01 | day | Iskra, Andronicus', $result->first());
+        $this->assertEquals('2022-01-01 | morning | Iskra, Andronicus', $result->first());
     }
 }

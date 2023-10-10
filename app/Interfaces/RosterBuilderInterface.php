@@ -7,7 +7,7 @@ use Illuminate\Support\Collection;
 
 interface RosterBuilderInterface
 {
-    public static function loadNursesFromFile(string $filename): Collection;
+    public static function loadNursesFromFile(string $filename): void;
 
-    public static function buildRoster(Collection $nurses, Carbon $startDate, Carbon $endDate): Collection;
+    public function buildRoster(Carbon $startDate, Carbon $endDate): Collection;
 }

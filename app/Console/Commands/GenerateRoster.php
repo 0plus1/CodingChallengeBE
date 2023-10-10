@@ -50,9 +50,9 @@ class GenerateRoster extends Command
 
         $this->info("Generating roster for {$this->argument('filename')} from {$startDate} to {$endDate}");
 
-        $nurses = $this->rosterBuilder->loadNursesFromFile($filename);
+        $this->rosterBuilder->loadNursesFromFile($filename);
 
-        $rosters = $this->rosterBuilder->buildRoster($nurses, Carbon::parse($startDate), Carbon::parse($endDate));
+        $rosters = $this->rosterBuilder->buildRoster(Carbon::parse($startDate), Carbon::parse($endDate));
 
         $this->info(
             $this->rosterFormatter->formatRoster(
