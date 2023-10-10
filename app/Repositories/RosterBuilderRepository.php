@@ -70,7 +70,7 @@ class RosterBuilderRepository implements RosterBuilderInterface
             // TO DISCUSS - COLLECT REQUIREMENT (To update or ignore)  
             // $isShiftExists = (bool) check based on the date in shift model ?? false;            
 
-            $numberOfShifts = 3; //TODO: To move it to config variable
+            $numberOfShifts = config('shift.total_shifts_in_a_day');
 
             for ($i = 1; $i <= $numberOfShifts; $i++) {
                 // Allocate shifts based on the $lastMappedNurseId
@@ -82,7 +82,7 @@ class RosterBuilderRepository implements RosterBuilderInterface
 
                 // Get Nurses data
                 $nurses = Nurse::where('id', '>', $lastMappedNurseId)
-                        ->take(5) // TODO: Add number of nurses to config variable
+                        ->take(config('shift.total_nurses_in_a_shift'))
                         ->get();
 
                 if ($i == 1) {
