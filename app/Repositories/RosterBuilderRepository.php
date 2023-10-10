@@ -68,52 +68,45 @@ class RosterBuilderRepository implements RosterBuilderInterface
         while ($startDate <= $endDate) {
             // Check whether the date has already existing shifts 
             // TO DISCUSS - COLLECT REQUIREMENT (To update or ignore)  
+            // $isShiftExists = (bool) check based on the date in shift model ?? false;            
 
-            // $isShiftExists = (bool) check based on the date in shift model ?? false;
+            $numberOfShifts = 3; //TODO: To move it to config variable
 
-            // Get last nurse id from mapping table
-            $lastMappedNurseId = NurseShiftMapping::orderBy('id', 'DESC')->first()->nurse_id ?? 0;
+            for ($i = 1; $i <= $numberOfShifts; $i++) {
+                // Allocate shifts based on the $lastMappedNurseId
+                $lastMappedNurseId = NurseShiftMapping::orderBy('id', 'DESC')->first()->nurse_id ?? 0;
 
-            if ($lastMappedNurseId === $count) {
-                $lastMappedNurseId = 0;
-            }
-
-            // Allocate shifts based on the $lastMappedNurseId
-            // Get Nurses data
-            $nurses = Nurse::where('id', '>', $lastMappedNurseId)
-                        ->take(15) // TODO: Add 15 - number of nurses times number of shifts to config variable
-                        ->get();
-
-            for ($i = 1; $i <= count($nurses); $i++) {
-                $shift = Shift::latest('id')->first() ?? null;
-                if ($i > 10) {
-                    $type = ShiftTypeEnum::Night;
-                    if ($i === 11) {
-                        $shift = $this->createShift($startDate, $type);
-                        $result->push($shift);
-                    }
-                } else if ($i > 5) {
-                    $type = ShiftTypeEnum::Evening;
-                    if ($i === 6) {
-                        $shift = $this->createShift($startDate, $type);
-                        $result->push($shift);
-                    }
-                } else if ($i > 0 && $i < 6) {
-                    $type = ShiftTypeEnum::Morning;
-                    if ($i === 1) {
-                        $shift = $this->createShift($startDate, $type);
-                        $result->push($shift);
-                    }
+                if ($lastMappedNurseId === $count) {
+                    $lastMappedNurseId = 0;
                 }
 
-                //Map shifts with nurse IDs
-                $nurseShiftMapping = new NurseShiftMapping();
+                // Get Nurses data
+                $nurses = Nurse::where('id', '>', $lastMappedNurseId)
+                        ->take(5) // TODO: Add number of nurses to config variable
+                        ->get();
 
-                //Map shifts with nurse IDs
-                $nurseShiftMapping->fill([
-                    'nurse_id' => $nurses[$i-1]->id,
-                    'shift_id' => $shift->id,
-                ])->save();  
+                if ($i == 1) {
+                    $type = ShiftTypeEnum::Morning;
+                } else if ($i === 2) {
+                    $type = ShiftTypeEnum::Evening;
+                } else if ($i === 3) {
+                    $type = ShiftTypeEnum::Night;
+                }
+
+                //Create shift with type
+                $shift = $this->createShift($startDate, $type, $nurses);
+                $result->push($shift);
+
+                foreach ($nurses as $nurse) {
+                    //Map shifts with nurse IDs
+                    $nurseShiftMapping = new NurseShiftMapping();
+
+                    //Map shifts with nurse IDs
+                    $nurseShiftMapping->fill([
+                        'nurse_id' => $nurse->id,
+                        'shift_id' => $shift->id,
+                    ])->save();  
+                }
             }
 
             // Add a day to the start date to loop through until the end date
@@ -130,7 +123,7 @@ class RosterBuilderRepository implements RosterBuilderInterface
      * @param ShiftTypeEnum $type
      * @return Shift
      */
-    private function createShift(Carbon $startDate, ShiftTypeEnum $type): Shift
+    private function createShift(Carbon $startDate, ShiftTypeEnum $type, Collection $nurses): Shift
     {
         // Shift model instantiation
         $shift = new Shift();
@@ -139,6 +132,7 @@ class RosterBuilderRepository implements RosterBuilderInterface
         $shift->fill([
             'date'   => Carbon::parse($startDate),
             'type'   => $type->value,
+            'nurses' => $nurses,
         ])->save();
 
         return $shift;

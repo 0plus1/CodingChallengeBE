@@ -60,12 +60,13 @@ class RosterBuilderRepositoryTest extends TestCase
     {
         //Start and End date
         $startDate = Carbon::parse('2022-01-01');
-        $endDate   = Carbon::parse('2022-01-03');
+        $endDate   = Carbon::parse('2022-01-31');
 
         // Act
         $result = $this->rosterBuilder->buildRoster($startDate, $endDate);
 
         // Assert
+        $this->assertCount(93, $result);
         $this->assertInstanceOf(Shift::class, $result->first());
         $this->assertEquals(ShiftTypeEnum::Morning, $result->first()->type);
         $this->assertEquals($endDate, $result->last()->date);       
