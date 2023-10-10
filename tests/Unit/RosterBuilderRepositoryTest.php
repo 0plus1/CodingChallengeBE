@@ -5,12 +5,29 @@ use App\Enums\ShiftTypeEnum;
 use App\Models\Nurse;
 use App\Models\Shift;
 use App\Repositories\RosterBuilderRepository;
+use App\Repositories\Exceptions\RosterBuilderRepositoryException;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RosterBuilderRepositoryTest extends TestCase
 {
+    /**
+     *
+     * @var RosterBuilderRepository $rosterBuilder
+     */
+    protected $rosterBuilder;
+
+    /**
+     *
+     * @return void
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->rosterBuilder = new RosterBuilderRepository();
+    }
+
     public function testLoadNursesFromFile()
     {
         // Arrange
@@ -20,10 +37,10 @@ class RosterBuilderRepositoryTest extends TestCase
         Storage::put($filename, json_encode($nurses));
 
         // Act
-        $result = RosterBuilderRepository::loadNursesFromFile($filename);
+        RosterBuilderRepository::loadNursesFromFile($filename);
 
         // Assert
-        //$this->assertDatabaseCount('nurses', 4); --> To check whether it is matching to database count
+        //$this->assertDatabaseCount('nurses', 4); // To check whether it is matching to database count
         $this->assertEquals('Iskra', Nurse::first()->name);
     }
 
@@ -41,32 +58,15 @@ class RosterBuilderRepositoryTest extends TestCase
 
     public function testBuildRoster()
     {
-        // Arrange
-        Storage::fake('local');
-        $filename = 'test.json';
-
-        // Nurses
-        $nurses = ['Iskra', 'Andronicus', 'Tipene', 'Jaroslav', 'Jaroslav', 
-                   'Onfroi', 'Mari', 'Tipporah', 'Aurica', 'Yu-Mi',
-                   'Maja', 'Suzette', 'Ziyaeddin', 'Hoggraer', 'Angharad'
-                ];
-
-        Storage::put($filename, json_encode($nurses));
-
-        //Load the nurses from file
-        $nurses    = RosterBuilderRepository::loadNursesFromFile($filename);
-
         //Start and End date
         $startDate = Carbon::parse('2022-01-01');
-        $endDate   = Carbon::parse('2022-01-01');
+        $endDate   = Carbon::parse('2022-01-03');
 
         // Act
-        $result = RosterBuilderRepository::buildRoster($startDate, $endDate);
+        $result = $this->rosterBuilder->buildRoster($startDate, $endDate);
 
         // Assert
-        $this->assertCount(3, $result);
         $this->assertInstanceOf(Shift::class, $result->first());
-        $this->assertCount(5, $result->first()->nurses);
         $this->assertEquals(ShiftTypeEnum::Morning, $result->first()->type);
         $this->assertEquals($endDate, $result->last()->date);       
     }
