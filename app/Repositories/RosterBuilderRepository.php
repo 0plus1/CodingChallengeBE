@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Interfaces\RosterBuilderInterface;
 use App\Models\Nurse;
+use App\Models\Shift;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Collection;
@@ -32,8 +33,48 @@ class RosterBuilderRepository implements RosterBuilderInterface
         return $nurses;
     }
 
+    /**
+     * Generate roster based on the given nurses and timeframe
+     *
+     * @param Collection $nurses
+     * @param Carbon $startDate
+     * @param Carbon $endDate
+     * @return Collection
+     */
     public static function buildRoster(Collection $nurses, Carbon $startDate, Carbon $endDate): Collection
     {
-        throw new Exception('Not implemented');
+        $shiftTypes = [Shift::SHIFT_TYPE_MORNING, Shift::SHIFT_TYPE_EVENING, Shift::SHIFT_TYPE_NIGHT];
+
+        $shifts = collect();
+        $toBeRosteredNurses = $nurses;
+
+        for($date = $startDate->copy(); $date->lte($endDate); $date->addDay()) {
+            foreach($shiftTypes as $shiftType) {
+                // fetch nurses who are available on that day when $toBeRosteredNurses has less than the 5 nurses
+                if (count($toBeRosteredNurses) < 5) {
+                    $availableNurses = $nurses->reject(function ($nurse) use ($date, $shiftType, $shifts) {
+                        return $shifts->contains(function ($shift) use ($nurse, $date, $shiftType) {
+                            return $shift['date']->isSameDay($date) &&
+                                in_array($nurse['name'], $shift['nurses']->pluck('name')->toArray());
+                        });
+                    });
+                    $toBeRosteredNurses = $toBeRosteredNurses->merge($availableNurses)->unique('name');
+                }
+
+                // fetch 5 random nurses
+                $rosteredNurses = $toBeRosteredNurses->random(5);
+
+                // remove the 5 rostered nurses from the available pool
+                $toBeRosteredNurses = $toBeRosteredNurses->diff($rosteredNurses);
+
+                $shifts->push(new Shift([
+                    'date' => $date->copy(),
+                    'type' => $shiftType,
+                    'nurses' => $rosteredNurses
+                ]));
+            }
+        }
+
+        return $shifts;
     }
 }

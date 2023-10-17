@@ -38,3 +38,15 @@ Doing so with no params should print out usage information.
 ## Tests
 
 You can run tests with `php artisan test`. Tests for the scaffold code have been provided.
+
+## ------------------------
+## Assumption
+- no nurses will have the same name
+- will not take into consideration if the nurse has worked on the day before
+- 3 shifts/day
+- 5 nurses/shift
+
+## Intentions
+- fetch 5 randoms nurses for each of the shift
+- remove the 5 rostered nurses from the available pool
+- when the count for available pool < 5, re-fetch all nurses who are not rostered on the same day
