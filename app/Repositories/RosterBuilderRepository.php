@@ -34,6 +34,40 @@ class RosterBuilderRepository implements RosterBuilderInterface
 
     public static function buildRoster(Collection $nurses, Carbon $startDate, Carbon $endDate): Collection
     {
-        throw new Exception('Not implemented');
+        $roster = new Collection();
+    
+        // Loop through each day from start to end date
+        for ($date = $startDate; $date->lte($endDate); $date->addDay()) {
+            
+            // Initialize shifts for the day
+            $dayShifts = [
+                'morning' => [],
+                'evening' => [],
+                'night' => []
+            ];
+    
+            // Shuffle nurses for random assignment
+            $shuffledNurses = $nurses->shuffle();
+    
+            // Iterator for nurse assignment
+            $nurseIterator = 0;
+    
+            // Assign nurses to shifts
+            foreach ($dayShifts as $shift => &$nurseList) {
+                for ($i = 0; $i < 5; $i++) {
+                    $nurseList[] = $shuffledNurses[$nurseIterator]->name;
+                    $nurseIterator++;
+                }
+            }
+    
+            // Add the shifts to the roster for the day
+            $roster->push([
+                'date' => $date->toDateString(),
+                'shifts' => $dayShifts
+            ]);
+        }
+    
+        return $roster;
     }
+    
 }

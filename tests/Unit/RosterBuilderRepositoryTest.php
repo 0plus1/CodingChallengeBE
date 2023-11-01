@@ -30,11 +30,24 @@ class RosterBuilderRepositoryTest extends TestCase
     public function testBuildRoster()
     {
         // Arrange
-        $nurses = collect();
+        $filename = 'nurses.json';  
+        $nurses = RosterBuilderRepository::loadNursesFromFile($filename);
         $startDate = Carbon::parse('2022-01-01');
-        $endDate = Carbon::parse('2022-01-31');
-
+        $endDate = Carbon::parse('2022-01-02');  // Just testing for 2 days for simplicity
+    
         // Act
         $result = RosterBuilderRepository::buildRoster($nurses, $startDate, $endDate);
+    
+        // Assert
+        $this->assertCount(2, $result);  // Should have 2 days of rosters
+    
+        // Check the first day
+        $firstDay = $result->first();
+        $this->assertEquals('2022-01-01', $firstDay['date']);
+        $this->assertCount(5, $firstDay['shifts']['morning']);
+        $this->assertCount(5, $firstDay['shifts']['evening']);
+        $this->assertCount(5, $firstDay['shifts']['night']);
     }
+    
+    
 }
