@@ -37,4 +37,25 @@ class RosterBuilderRepositoryTest extends TestCase
         // Act
         $result = RosterBuilderRepository::buildRoster($nurses, $startDate, $endDate);
     }
+
+
+    public function buildRoster()
+    {
+        // Arrange
+        $nurses = collect();
+        $startDate = Carbon::parse('2022-01-01');
+        $endDate = Carbon::parse('2022-01-01');
+
+        // Act
+        $result = RosterBuilderRepository::buildRoster($nurses, $startDate, $endDate);
+
+        // Assert
+        $morningNurses = $result[0]['nurses'];
+        $eveningNurses = $result[1]['nurses'];
+        $nightNurses = $result[2]['nurses'];
+
+        $this->assertEmpty($morningNurses->intersect($eveningNurses));
+        $this->assertEmpty($morningNurses->intersect($nightNurses));
+        $this->assertEmpty($eveningNurses->intersect($nightNurses));
+    }
 }
