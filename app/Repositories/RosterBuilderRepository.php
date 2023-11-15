@@ -33,10 +33,9 @@ class RosterBuilderRepository implements RosterBuilderInterface
         return $nurses;
     }
 
-    public static function buildRoster(Collection $nurses, Carbon $startDate, Carbon $endDate): Collection {
-        // Add a seed for reproducibility
-        srand(12345);
 
+
+    public static function buildRoster(Collection $nurses, Carbon $startDate, Carbon $endDate): Collection {
         // How many days
         $daysOfDifference = $endDate->diffInDays($startDate);
 
@@ -48,23 +47,24 @@ class RosterBuilderRepository implements RosterBuilderInterface
 
         // For each day (inclusive?)
         for ($x = 0; $x <= $daysOfDifference; $x++) {
-            // Get 15 random people without repeats
-            /*
-             * It satisfies both points (5 people per shift) and single shift per day
-             * BUT there is a problem:
-             * 1) Some people can work multiple consecutive days
-             * 2) While others may never work.
-             * This doesn't seem a problem out right because the guidelines say nothing about it.
-             */
-            $fullDayNurses = $nurses->random(15);
+            // Clone the date to avoid issues
+            $todayDate = clone $startDate;
+            $todayDate = $todayDate->addDay($x);
 
             // Go through the three types
             foreach($sTypes as $st) {
+                // Pop 5 people from the array
+                $selectedFiveNurses = $nurses->splice(0,5);
+
                 // Create a shift
                 $newMorning = new Shift([
-                    'date' => $startDate->addDay($x),
+                    'date' => $todayDate,
                     'type' => $st, // Our temp array helps here
-                    'nurses' => $fullDayNurses->splice(0,5)]);
+                    'nurses' => $selectedFiveNurses]); // Put the five nurses into the shift
+
+                // Replenish the nurses by adding the selected five to the end
+                // Otherwise, we might run out of them
+                $nurses = $nurses->merge($selectedFiveNurses);
 
                 // Add the items to the collection
                 $allShifts->add($newMorning);
@@ -74,4 +74,6 @@ class RosterBuilderRepository implements RosterBuilderInterface
         // Return the list created
         return $allShifts;
     }
+
+
 }
