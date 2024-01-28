@@ -1,8 +1,8 @@
 <?php
+
 namespace Tests\Unit;
 
 use App\Models\Nurse;
-use App\Models\Shift;
 use App\Repositories\RosterBuilderRepository;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;

@@ -17,6 +17,7 @@ class GenerateRoster extends Command
     ) {
         parent::__construct();
     }
+
     /**
      * The name and signature of the console command.
      *
@@ -44,7 +45,7 @@ class GenerateRoster extends Command
         $startDate = $this->argument('start-date');
         $endDate = $this->argument('end-date');
 
-        if (!$this->validateArguments($filename, $startDate, $endDate)) {
+        if (! $this->validateArguments($filename, $startDate, $endDate)) {
             return;
         }
 
@@ -75,18 +76,20 @@ class GenerateRoster extends Command
 
         if ($validator->fails()) {
             $this->info('Cannot start command, see errors below:');
-        
+
             foreach ($validator->errors()->all() as $error) {
                 $this->error($error);
             }
+
             return false;
         }
 
         // Check if file exists
-        if (!Storage::exists($filename)) {
+        if (! Storage::exists($filename)) {
             $this->info('Cannot start command:');
 
             $this->error("File {$filename} does not exist");
+
             return false;
         }
 

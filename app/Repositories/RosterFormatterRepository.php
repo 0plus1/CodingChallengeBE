@@ -19,6 +19,7 @@ class RosterFormatterRepository implements RosterFormatterInterface
     private function shiftLine(Shift $shift): string
     {
         $nurses = $this->nursesForShift($shift->nurses);
+
         return "{$shift->date->toDateString()} | {$shift->type} | {$nurses}";
     }
 

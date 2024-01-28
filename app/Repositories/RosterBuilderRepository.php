@@ -14,7 +14,7 @@ class RosterBuilderRepository implements RosterBuilderInterface
     public static function loadNursesFromFile(string $filename): Collection
     {
         // Check if file exists
-        if (!Storage::exists($filename)) {
+        if (! Storage::exists($filename)) {
             throw new Exception("File {$filename} does not exist");
         }
 

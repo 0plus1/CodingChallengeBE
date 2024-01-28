@@ -3,8 +3,8 @@
 namespace App\Providers;
 
 use App\Interfaces\RosterBuilderInterface;
-use App\Repositories\RosterBuilderRepository;
 use App\Interfaces\RosterFormatterInterface;
+use App\Repositories\RosterBuilderRepository;
 use App\Repositories\RosterFormatterRepository;
 use Illuminate\Support\ServiceProvider;
 
