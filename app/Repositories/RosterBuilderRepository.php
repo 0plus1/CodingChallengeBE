@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Storage;
 
 class RosterBuilderRepository implements RosterBuilderInterface
 {
+    const NURSES_PER_SHIFT = 5;
+
     public static function loadNursesFromFile(string $filename): Collection
     {
         // Check if file exists
@@ -36,6 +38,7 @@ class RosterBuilderRepository implements RosterBuilderInterface
     public static function buildRoster(Collection $nurses, Carbon $startDate, Carbon $endDate): Collection
     {
         return $nurses->shuffle()
+            ->chunk(SELF::NURSES_PER_SHIFT)
             ->map(function ($nurses) {
                 return new Shift([
                     'date' => now(),

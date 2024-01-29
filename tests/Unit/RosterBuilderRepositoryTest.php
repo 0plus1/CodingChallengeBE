@@ -46,6 +46,7 @@ class RosterBuilderRepositoryTest extends TestCase
         $result = RosterBuilderRepository::buildRoster($nurses, $startDate, $endDate);
 
         // Assert
-        $this->assertInstanceOf(Shift::class, $result->first(), 'a roster should be a collection of shifts');
+        $this->assertInstanceOf(Shift::class, $result->first(), 'a roster should contain a collection of shifts');
+        $this->assertCount(RosterBuilderRepository::NURSES_PER_SHIFT, $result->first()->nurses, 'there should be 5 nurses in the first shift');
     }
 }
