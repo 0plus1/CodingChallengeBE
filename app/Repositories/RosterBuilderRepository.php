@@ -37,13 +37,17 @@ class RosterBuilderRepository implements RosterBuilderInterface
 
     public static function buildRoster(Collection $nurses, Carbon $startDate, Carbon $endDate): Collection
     {
+        $shiftCounter = 0;
+        $shiftTypes = [Shift::SHIFT_TYPE_MORNING, Shift::SHIFT_TYPE_EVENING, Shift::SHIFT_TYPE_NIGHT];
+
         return $nurses->shuffle()
             ->chunk(SELF::NURSES_PER_SHIFT)
-            ->map(function ($nurses) {
+            ->map(function ($nurseChunk) use ($shiftTypes, &$shiftCounter) {
+                $shiftCounter++;
                 return new Shift([
                     'date' => now(),
-                    'type' => Shift::SHIFT_TYPE_MORNING,
-                    'nurses' => $nurses,
+                    'type' => $shiftTypes[($shiftCounter - 1) % count($shiftTypes)],
+                    'nurses' => $nurseChunk,
                 ]);
             });
     }

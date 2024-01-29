@@ -47,6 +47,10 @@ class RosterBuilderRepositoryTest extends TestCase
 
         // Assert
         $this->assertInstanceOf(Shift::class, $result->first(), 'a roster should contain a collection of shifts');
-        $this->assertCount(RosterBuilderRepository::NURSES_PER_SHIFT, $result->first()->nurses, 'there should be 5 nurses in the first shift');
+        $this->assertCount(RosterBuilderRepository::NURSES_PER_SHIFT, $result->first()->nurses, 'there should be 5 nurses per shift');
+        $this->assertEquals(Shift::SHIFT_TYPE_MORNING, $result[0]->type, 'the first shift is the morning shift');
+        $this->assertEquals(Shift::SHIFT_TYPE_EVENING, $result[1]->type, 'the second shift is the evening shift');
+        $this->assertEquals(Shift::SHIFT_TYPE_NIGHT, $result[2]->type, 'the third shift is the night shift');
+        $this->assertEquals(Shift::SHIFT_TYPE_MORNING, $result[3]->type, 'the fourth shift should be the morning shift again');
     }
 }
