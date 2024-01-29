@@ -3,13 +3,17 @@
 namespace Tests\Unit;
 
 use App\Models\Nurse;
+use App\Models\Shift;
 use App\Repositories\RosterBuilderRepository;
 use Carbon\Carbon;
+use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RosterBuilderRepositoryTest extends TestCase
 {
+    use WithFaker;
+
     public function testLoadNursesFromFile()
     {
         // Arrange
@@ -30,11 +34,18 @@ class RosterBuilderRepositoryTest extends TestCase
     public function testBuildRoster()
     {
         // Arrange
-        $nurses = collect();
+        $faker = $this->faker;
+        $nurses = collect(range(1, 20), function () use ($faker) {
+            return new Nurse(['name' => $faker->firstName()]);
+        });
+
         $startDate = Carbon::parse('2022-01-01');
         $endDate = Carbon::parse('2022-01-31');
 
         // Act
         $result = RosterBuilderRepository::buildRoster($nurses, $startDate, $endDate);
+
+        // Assert
+        $this->assertInstanceOf(Shift::class, $result->first(), 'a roster should be a collection of shifts');
     }
 }

@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Interfaces\RosterBuilderInterface;
 use App\Models\Nurse;
+use App\Models\Shift;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Collection;
@@ -34,6 +35,13 @@ class RosterBuilderRepository implements RosterBuilderInterface
 
     public static function buildRoster(Collection $nurses, Carbon $startDate, Carbon $endDate): Collection
     {
-        throw new Exception('Not implemented');
+        return $nurses->shuffle()
+            ->map(function ($nurses) {
+                return new Shift([
+                    'date' => now(),
+                    'type' => Shift::SHIFT_TYPE_MORNING,
+                    'nurses' => $nurses,
+                ]);
+            });
     }
 }
