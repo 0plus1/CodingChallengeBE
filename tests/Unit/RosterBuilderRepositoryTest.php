@@ -52,5 +52,10 @@ class RosterBuilderRepositoryTest extends TestCase
         $this->assertEquals(Shift::SHIFT_TYPE_EVENING, $result[1]->type, 'the second shift is the evening shift');
         $this->assertEquals(Shift::SHIFT_TYPE_NIGHT, $result[2]->type, 'the third shift is the night shift');
         $this->assertEquals(Shift::SHIFT_TYPE_MORNING, $result[3]->type, 'the fourth shift should be the morning shift again');
+
+        $this->assertEquals('2022-01-01', $result[0]->date->format('Y-m-d'), 'the first shift is the first date');
+        $this->assertEquals('2022-01-01', $result[1]->date->format('Y-m-d'), 'the second shift is the first date');
+        $this->assertEquals('2022-01-01', $result[2]->date->format('Y-m-d'), 'the third shift is the first date');
+        $this->assertEquals('2022-01-02', $result[3]->date->format('Y-m-d'), 'the fourth shift is the next date');
     }
 }
