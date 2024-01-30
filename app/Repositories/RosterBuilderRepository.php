@@ -40,11 +40,19 @@ class RosterBuilderRepository implements RosterBuilderInterface
         $shiftTypes = [Shift::SHIFT_TYPE_MORNING, Shift::SHIFT_TYPE_EVENING, Shift::SHIFT_TYPE_NIGHT];
         
         // $nurses = $nurses->shuffle();
+        
+        // prepare enough nurses to cover all the dates
+        $requiredShifts = ($startDate->diffInDays($endDate) + 1) * count($shiftTypes);
+        $requiredNurses = ($requiredShifts) * self::NURSES_PER_SHIFT;
+        $nurseCollection = collect();
+        for ($i = 0; $i < ceil($requiredNurses / $nurses->count()); $i++) {
+            $nurseCollection = $nurseCollection->concat($nurses);
+        }
 
         // separate nurses into shifts
         $shiftCounter = 0;
         $currentDate = $startDate->copy();
-        return $nurses
+        return $nurseCollection
             ->chunk(self::NURSES_PER_SHIFT)
             ->map(function ($nurseChunk) use ($shiftTypes, &$shiftCounter, &$currentDate) {
 
