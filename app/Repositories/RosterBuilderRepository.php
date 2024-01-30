@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Exceptions\NotEnoughNursesException;
 use App\Interfaces\RosterBuilderInterface;
 use App\Models\Nurse;
 use App\Models\Shift;
@@ -40,6 +41,10 @@ class RosterBuilderRepository implements RosterBuilderInterface
         $shiftTypes = [Shift::SHIFT_TYPE_MORNING, Shift::SHIFT_TYPE_EVENING, Shift::SHIFT_TYPE_NIGHT];
 
         // $nurses = $nurses->shuffle();
+
+        if ($nurses->count() < (self::NURSES_PER_SHIFT * count($shiftTypes))) {
+            throw new NotEnoughNursesException('Not enough nurses to roster an entire day');
+        }
 
         // prepare enough nurses to cover all the dates
         $requiredShifts = ($startDate->diffInDays($endDate) + 1) * count($shiftTypes);

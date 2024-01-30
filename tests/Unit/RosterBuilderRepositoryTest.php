@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Exceptions\NotEnoughNursesException;
 use App\Models\Nurse;
 use App\Models\Shift;
 use App\Repositories\RosterBuilderRepository;
@@ -57,5 +58,23 @@ class RosterBuilderRepositoryTest extends TestCase
         $this->assertEquals('2022-01-01', $result[1]->date->format('Y-m-d'), 'the second shift is the first date');
         $this->assertEquals('2022-01-01', $result[2]->date->format('Y-m-d'), 'the third shift is the first date');
         $this->assertEquals('2022-01-02', $result[3]->date->format('Y-m-d'), 'the fourth shift is the next date');
+    }
+
+    public function testBuildRosterNotEnoughNursesException()
+    {
+        // Arrange
+        $faker = $this->faker;
+        $nurses = collect(range(1, 5), function () use ($faker) {
+            return new Nurse(['name' => $faker->firstName()]);
+        });
+
+        $startDate = Carbon::parse('2022-01-01');
+        $endDate = Carbon::parse('2022-01-31');
+
+        // Expect
+        $this->expectException(NotEnoughNursesException::class);
+
+        // Act
+        $result = RosterBuilderRepository::buildRoster($nurses, $startDate, $endDate);
     }
 }
