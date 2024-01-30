@@ -68,6 +68,7 @@ class RosterBuilderRepository implements RosterBuilderInterface
                     'type' => $shiftTypes[($shiftCounter - 1) % count($shiftTypes)],
                     'nurses' => $nurseChunk,
                 ]);
-            });
+            })
+            ->slice(0, $requiredShifts);
     }
 }
