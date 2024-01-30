@@ -38,3 +38,16 @@ Doing so with no params should print out usage information.
 ## Tests
 
 You can run tests with `php artisan test`. Tests for the scaffold code have been provided.
+
+## How I have implemented
+
+- Calculate how many nurses are needed to cover every shift and build a collection of nurses
+- Chunk up the list of nurses into sets of 5
+- Create a shift per chunk
+- Return the resulting shift collection
+
+If I had more time I would:
+
+- build a custom exception that would check we had enough nurses in the file to cover a day (this would ensure fulfilling the requirement that no nurse do more than one shift per day)
+- refactor the part where I create a large nurses collection, this feels a little hacky, I would probably do this part a different way
+- write more tests to cover each feature individually
