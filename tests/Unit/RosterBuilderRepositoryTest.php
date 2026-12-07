@@ -2,9 +2,7 @@
 namespace Tests\Unit;
 
 use App\Models\Nurse;
-use App\Models\Shift;
 use App\Repositories\RosterBuilderRepository;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -29,12 +27,6 @@ class RosterBuilderRepositoryTest extends TestCase
 
     public function testBuildRoster()
     {
-        // Arrange
-        $nurses = collect();
-        $startDate = Carbon::parse('2022-01-01');
-        $endDate = Carbon::parse('2022-01-31');
-
-        // Act
-        $result = RosterBuilderRepository::buildRoster($nurses, $startDate, $endDate);
+        $this->markTestIncomplete('Implement the roster builder as part of the challenge.');
     }
 }

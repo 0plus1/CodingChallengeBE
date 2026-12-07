@@ -25,7 +25,7 @@ class GenerateRoster extends Command
     protected $signature = 'app:generate-roster
                             {filename : filename of the nurses file to import, in JSON format}
                             {start-date : the first date of the period to roster, in YYYY-MM-DD format}
-                            {end-date : a nurses file to import}
+                            {end-date : the last date of the period to roster, in YYYY-MM-DD format}
     ';
 
     /**

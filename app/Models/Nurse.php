@@ -2,8 +2,13 @@
 
 namespace App\Models;
 
-use Jenssegers\Model\Model;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Fluent;
 
-class Nurse extends Model {
-    protected $fillable = ['name'];
+class Nurse extends Fluent
+{
+    public function fill($attributes)
+    {
+        return parent::fill(Arr::only(Arr::from($attributes), ['name']));
+    }
 }

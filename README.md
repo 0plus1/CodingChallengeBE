@@ -27,14 +27,17 @@ You may want to start by looking at the `RosterBuilderRepository` class which is
 
 ## Running
 
-This app is designed to be from the command line using:
+The challenge runs on Laravel 13 and requires PHP 8.3 or later and Composer 2. To install the dependencies and see the command arguments, run the following from the project root.
 
-```
+```sh
+composer install
+if [ ! -f .env ]; then
+    cp .env.example .env
+    php artisan key:generate
+fi
 php artisan app:generate-roster --help
 ```
 
-Doing so with no params should print out usage information.
-
 ## Tests
 
-You can run tests with `php artisan test`. Tests for the scaffold code have been provided.
+Run `php artisan test` to check the scaffold. The roster builder test is marked incomplete until you implement the roster-building logic.

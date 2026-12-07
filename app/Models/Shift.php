@@ -2,16 +2,19 @@
 
 namespace App\Models;
 
-use Jenssegers\Model\Model;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Fluent;
 
-class Shift extends Model {
-    CONST SHIFT_TYPE_MORNING = 'morning';
-    CONST SHIFT_TYPE_EVENING = 'evening';
-    CONST SHIFT_TYPE_NIGHT = 'night';
+class Shift extends Fluent
+{
+    public const SHIFT_TYPE_MORNING = 'morning';
 
-    protected $fillable = ['date', 'type', 'nurses'];
-    
-    protected $casts = [
-        'date' => 'date',
-    ];
+    public const SHIFT_TYPE_EVENING = 'evening';
+
+    public const SHIFT_TYPE_NIGHT = 'night';
+
+    public function fill($attributes)
+    {
+        return parent::fill(Arr::only(Arr::from($attributes), ['date', 'type', 'nurses']));
+    }
 }
