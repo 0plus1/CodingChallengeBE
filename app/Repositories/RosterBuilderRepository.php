@@ -2,34 +2,54 @@
 
 namespace App\Repositories;
 
+use App\Exceptions\InvalidNurseFile;
 use App\Interfaces\RosterBuilderInterface;
 use App\Models\Nurse;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use JsonException;
+use League\Flysystem\FilesystemException;
 
 class RosterBuilderRepository implements RosterBuilderInterface
 {
     public static function loadNursesFromFile(string $filename): Collection
     {
-        // Check if file exists
-        if (!Storage::exists($filename)) {
-            throw new Exception("File {$filename} does not exist");
+        try {
+            if (! Storage::fileExists($filename)) {
+                throw new InvalidNurseFile("File {$filename} does not exist or is not a file.");
+            }
+
+            $content = Storage::get($filename);
+        } catch (FilesystemException $exception) {
+            throw new InvalidNurseFile("Could not read file {$filename}.", previous: $exception);
         }
 
-        // Get the file content
-        $content = Storage::get($filename);
+        if ($content === null) {
+            throw new InvalidNurseFile("Could not read file {$filename}.");
+        }
 
-        // Decode the JSON content to array
-        $nurses = json_decode($content, true);
+        try {
+            $nurseNames = json_decode($content, flags: JSON_THROW_ON_ERROR);
+        } catch (JsonException $exception) {
+            throw new InvalidNurseFile("File {$filename} contains invalid JSON.", previous: $exception);
+        }
 
-        // Map the array to Nurse objects
-        $nurses = collect($nurses)->map(function ($nurseName) {
-            return new Nurse(['name' => $nurseName]);
+        if (! is_array($nurseNames)) {
+            throw new InvalidNurseFile("File {$filename} must contain a JSON array of nurse names.");
+        }
+
+        return collect($nurseNames)->map(function ($name, int $index) use ($filename): Nurse {
+            if (! is_string($name) || Str::trim($name) === '') {
+                $position = $index + 1;
+
+                throw new InvalidNurseFile("Nurse name at position {$position} in {$filename} must be a non-blank string.");
+            }
+
+            return new Nurse(['name' => $name]);
         });
-
-        return $nurses;
     }
 
     public static function buildRoster(Collection $nurses, Carbon $startDate, Carbon $endDate): Collection

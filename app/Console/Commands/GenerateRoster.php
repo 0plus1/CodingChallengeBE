@@ -2,11 +2,11 @@
 
 namespace App\Console\Commands;
 
+use App\Exceptions\InvalidNurseFile;
 use App\Interfaces\RosterBuilderInterface;
 use App\Interfaces\RosterFormatterInterface;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class GenerateRoster extends Command
@@ -17,6 +17,7 @@ class GenerateRoster extends Command
     ) {
         parent::__construct();
     }
+
     /**
      * The name and signature of the console command.
      *
@@ -38,19 +39,25 @@ class GenerateRoster extends Command
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): int
     {
         $filename = $this->argument('filename');
         $startDate = $this->argument('start-date');
         $endDate = $this->argument('end-date');
 
-        if (!$this->validateArguments($filename, $startDate, $endDate)) {
-            return;
+        if (! $this->validateArguments($filename, $startDate, $endDate)) {
+            return self::INVALID;
         }
 
-        $this->info("Generating roster for {$this->argument('filename')} from {$startDate} to {$endDate}");
+        try {
+            $nurses = $this->rosterBuilder->loadNursesFromFile($filename);
+        } catch (InvalidNurseFile $exception) {
+            $this->error($exception->getMessage());
 
-        $nurses = $this->rosterBuilder->loadNursesFromFile($filename);
+            return self::FAILURE;
+        }
+
+        $this->info("Generating roster for {$filename} from {$startDate} to {$endDate}");
 
         $rosters = $this->rosterBuilder->buildRoster($nurses, Carbon::parse($startDate), Carbon::parse($endDate));
 
@@ -59,6 +66,8 @@ class GenerateRoster extends Command
                 $rosters
             )->join("\n")
         );
+
+        return self::SUCCESS;
     }
 
     public function validateArguments(string $filename, string $startDate, string $endDate): bool
@@ -75,18 +84,11 @@ class GenerateRoster extends Command
 
         if ($validator->fails()) {
             $this->info('Cannot start command, see errors below:');
-        
+
             foreach ($validator->errors()->all() as $error) {
                 $this->error($error);
             }
-            return false;
-        }
 
-        // Check if file exists
-        if (!Storage::exists($filename)) {
-            $this->info('Cannot start command:');
-
-            $this->error("File {$filename} does not exist");
             return false;
         }
 

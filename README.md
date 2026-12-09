@@ -38,6 +38,10 @@ fi
 php artisan app:generate-roster --help
 ```
 
+Pass the bundled nurse file as `sample_data/nurses.json`. File paths are relative to the configured storage disk, which defaults to `storage/app`. The file must contain a JSON array of non-blank nurse names.
+
+To build the optional frontend assets, use Node.js 20.19+ on the 20.x line or Node.js 22.12 and later, then run `npm ci` and `npm run build`.
+
 ## Tests
 
 Run `php artisan test` to check the scaffold. The roster builder test is marked incomplete until you implement the roster-building logic.

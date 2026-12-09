@@ -3,9 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Support\Arr;
-use Illuminate\Support\Fluent;
 
-class Nurse extends Fluent
+class Nurse extends RosterModel
 {
     public function fill($attributes)
     {

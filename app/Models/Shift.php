@@ -3,9 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Support\Arr;
-use Illuminate\Support\Fluent;
 
-class Shift extends Fluent
+class Shift extends RosterModel
 {
     public const SHIFT_TYPE_MORNING = 'morning';
 

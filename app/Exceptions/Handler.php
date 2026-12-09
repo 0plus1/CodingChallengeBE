@@ -2,7 +2,9 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Request;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -19,12 +21,13 @@ class Handler extends ExceptionHandler
     ];
 
     /**
-     * Register the exception handling callbacks for the application.
+     * Render API authentication errors as JSON regardless of the Accept header.
      */
     public function register(): void
     {
-        $this->reportable(function (Throwable $e) {
-            //
-        });
+        $this->shouldRenderJsonWhen(
+            fn (Request $request, Throwable $exception): bool => $request->expectsJson()
+                || ($exception instanceof AuthenticationException && $request->is('api/*'))
+        );
     }
 }
